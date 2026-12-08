@@ -1,0 +1,8 @@
+*.so
+*.o
+*.import.scm
+*.link
+*.build.sh
+*.install.sh
+*.egg-info
+*~

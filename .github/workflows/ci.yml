@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chicken_major: "5"
+            chicken_version: "5.4.0"
+            sha256: "3c5d4aa61c1167bf6d9bf9eaf891da7630ba9f5f3c15bf09515a7039bfcdec5f"
+          - chicken_major: "6"
+            chicken_version: "6.1.0"
+            sha256: "c6aee9a5374102ba318e0cfae62ded5e1825346577137952d7fb15b3094d49d8"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential libssl-dev pkg-config curl
+
+      - name: Build CHICKEN ${{ matrix.chicken_version }}
+        run: |
+          curl -fsSL "https://code.call-cc.org/releases/${{ matrix.chicken_version }}/chicken-${{ matrix.chicken_version }}.tar.gz" -o chicken.tar.gz
+          echo "${{ matrix.sha256 }}  chicken.tar.gz" | sha256sum -c -
+          tar -xzf chicken.tar.gz
+          cd "chicken-${{ matrix.chicken_version }}"
+          if [ "${{ matrix.chicken_major }}" = "6" ]; then
+            ./configure --prefix "$HOME/chicken"
+            make -j"$(nproc)"
+            make install
+          else
+            make -j"$(nproc)" PLATFORM=linux PREFIX="$HOME/chicken"
+            make PLATFORM=linux PREFIX="$HOME/chicken" install
+          fi
+          echo "$HOME/chicken/bin" >> "$GITHUB_PATH"
+
+      - name: Install egg dependencies and run tests
+        run: |
+          chicken-install -test

@@ -1,0 +1,17 @@
+((version "1.0.0")
+ (synopsis "CHICKEN Scheme SDK for the Nodecode inference API (Cyber v1, Decide v1, Image v1) and Streamable HTTP MCP")
+ (author "Foresight Labs")
+ (maintainer "Foresight Labs <hi+ops@nodecode.ai>")
+ (category web)
+ (license "MIT")
+ (dependencies http-client intarweb uri-common openssl srfi-1 srfi-13 srfi-18)
+ (test-dependencies test)
+ (components
+  (extension nodecode.json
+             (source "nodecode.json.scm"))
+  (extension nodecode.sse
+             (source "nodecode.sse.scm")
+             (component-dependencies nodecode.json))
+  (extension nodecode
+             (source "nodecode.scm")
+             (component-dependencies nodecode.json nodecode.sse))))
